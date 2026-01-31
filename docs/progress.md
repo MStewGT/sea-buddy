@@ -1,0 +1,43 @@
+# SeaBuddy Implementation Progress
+
+## Overview
+This file tracks the implementation progress of the SeaBuddy virtual pet game.
+
+## Tasks Status
+
+### Epic: Project Setup
+- [x] **SB-001** Create minimal web project structure (P0)
+
+### Epic: UI Layout & Theme
+- [ ] **SB-002** Implement the single-page layout (header, tank, stats, controls) (P0)
+- [ ] **SB-003** Apply 'cozy pixel aquarium' theme styling (P0)
+
+### Epic: Pixel Pet Rendering
+- [ ] **SB-004** Render a pixel pet using an HTML/CSS grid (16x16) (P0)
+- [ ] **SB-005** Add subtle tank ambience (bubbles overlay) (P2)
+
+### Epic: Game State & Mechanics
+- [ ] **SB-006** Implement pet state model and clamped stats (0-100) (P0)
+- [ ] **SB-007** Implement stat decay every 10 seconds (slower during sleep) (P0)
+
+### Epic: Actions & Controls
+- [ ] **SB-008** Wire up action buttons to modify stats (P0)
+- [ ] **SB-009** Implement sleep mode that lasts 20 seconds (P0)
+
+### Epic: Mood & Health System
+- [ ] **SB-010** Implement mood evaluation rules (P0)
+- [ ] **SB-011** Implement sickness state when any stat is 0 for 30 seconds (P0)
+
+### Epic: Polish & Feedback
+- [ ] **SB-012** Add visual feedback for low stats (P1)
+- [ ] **SB-013** Add a simple pet name input (P2)
+- [ ] **SB-014** Add local persistence using localStorage (P2)
+
+### Epic: QA & Acceptance
+- [ ] **SB-015** QA pass: validate mechanics and UI behavior (P0)
+
+## TODOs / Issues Found
+- No justfile exists for preflight checks - will need to be created or skipped
+
+## Completed Tasks Log
+- **SB-001** (2025-01-XX): Created minimal web project structure with index.html, styles.css, app.js, and README.md. Project runs by opening index.html in a browser with no build step required.

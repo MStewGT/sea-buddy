@@ -1,0 +1,195 @@
+/* ===========================================
+   SeaBuddy - Cozy Pixel Aquarium Styles
+   =========================================== */
+
+/* --- Color Palette Variables --- */
+:root {
+    --deep-blue: #1a2b4d;
+    --ocean-blue: #2d4a7c;
+    --teal: #3d8b8b;
+    --aqua: #5fb5b5;
+    --coral: #ff7f7f;
+    --soft-purple: #9b7bb8;
+    --sand: #f5e6c8;
+    --white: #ffffff;
+    --text-dark: #1a2b4d;
+    --text-light: #f0f8ff;
+}
+
+/* --- Base Reset & Body --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(180deg, var(--deep-blue) 0%, var(--ocean-blue) 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+}
+
+/* --- Main App Container --- */
+#app {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* --- Header Section --- */
+#header {
+    text-align: center;
+    color: var(--text-light);
+}
+
+#pet-name {
+    font-size: 2rem;
+    margin-bottom: 0.25rem;
+}
+
+#mood {
+    font-size: 1.25rem;
+    opacity: 0.9;
+}
+
+/* --- Aquarium Tank --- */
+#tank {
+    background: linear-gradient(180deg, #1e5799 0%, #2989d8 50%, #1e5799 100%);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.3),
+        inset 0 0 30px rgba(255, 255, 255, 0.1);
+    border: 4px solid var(--aqua);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+}
+
+/* Sick state visual feedback */
+#tank.sick {
+    border-color: var(--coral);
+    box-shadow: 
+        0 4px 20px rgba(255, 100, 100, 0.4),
+        inset 0 0 30px rgba(255, 100, 100, 0.2);
+}
+
+/* --- Pixel Pet Grid (16x16) --- */
+#pet-grid {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    grid-template-rows: repeat(16, 1fr);
+    width: 160px;
+    height: 160px;
+    gap: 0;
+}
+
+.pixel {
+    width: 10px;
+    height: 10px;
+    background-color: transparent;
+}
+
+/* --- Stats Section --- */
+#stats {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 1rem;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.stat-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.stat-label {
+    color: var(--text-light);
+    font-size: 0.9rem;
+    min-width: 100px;
+}
+
+.stat-bar {
+    flex: 1;
+    height: 20px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.stat-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--aqua));
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+.stat-value {
+    color: var(--text-light);
+    font-size: 0.9rem;
+    min-width: 35px;
+    text-align: right;
+}
+
+/* --- Controls Section --- */
+#controls {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.action-btn {
+    background: linear-gradient(180deg, var(--aqua) 0%, var(--teal) 100%);
+    border: none;
+    border-radius: 1rem;
+    padding: 1rem;
+    font-size: 1.1rem;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+}
+
+.action-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.action-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* --- Responsive Adjustments --- */
+@media (max-width: 360px) {
+    #pet-name {
+        font-size: 1.5rem;
+    }
+    
+    .stat-label {
+        min-width: 80px;
+        font-size: 0.8rem;
+    }
+    
+    .action-btn {
+        padding: 0.75rem;
+        font-size: 1rem;
+    }
+}

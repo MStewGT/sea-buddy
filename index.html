@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SeaBuddy - Virtual Pet</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Main app container - all game UI goes here -->
+    <div id="app">
+        <!-- Header: Pet name and mood display -->
+        <header id="header">
+            <h1 id="pet-name">SeaBuddy</h1>
+            <div id="mood">🙂 Okay</div>
+        </header>
+
+        <!-- Aquarium tank where the pixel pet lives -->
+        <section id="tank">
+            <div id="pet-grid">
+                <!-- 16x16 pixel grid will be rendered here by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Stat bars showing pet's current needs -->
+        <section id="stats">
+            <div class="stat-row">
+                <span class="stat-label">🍎 Hunger</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" id="hunger-bar"></div>
+                </div>
+                <span class="stat-value" id="hunger-value">100</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">😊 Happiness</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" id="happiness-bar"></div>
+                </div>
+                <span class="stat-value" id="happiness-value">100</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">✨ Cleanliness</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" id="cleanliness-bar"></div>
+                </div>
+                <span class="stat-value" id="cleanliness-value">100</span>
+            </div>
+        </section>
+
+        <!-- Action buttons for caring for the pet -->
+        <section id="controls">
+            <button id="btn-feed" class="action-btn">🍎 Feed</button>
+            <button id="btn-play" class="action-btn">🎮 Play</button>
+            <button id="btn-clean" class="action-btn">🧹 Clean</button>
+            <button id="btn-sleep" class="action-btn">💤 Sleep</button>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
