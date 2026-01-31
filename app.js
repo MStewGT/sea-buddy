@@ -96,14 +96,23 @@ function computeMood() {
 // Updates all the visual elements to match the pet state
 function render() {
     // Update stat bars and values
-    document.getElementById('hunger-bar').style.width = pet.hunger + '%';
+    const hungerBar = document.getElementById('hunger-bar');
+    hungerBar.style.width = pet.hunger + '%';
     document.getElementById('hunger-value').textContent = Math.round(pet.hunger);
+    // Toggle low warning class when hunger is below 25
+    hungerBar.classList.toggle('low', pet.hunger < 25);
     
-    document.getElementById('happiness-bar').style.width = pet.happiness + '%';
+    const happinessBar = document.getElementById('happiness-bar');
+    happinessBar.style.width = pet.happiness + '%';
     document.getElementById('happiness-value').textContent = Math.round(pet.happiness);
+    // Toggle low warning class when happiness is below 25
+    happinessBar.classList.toggle('low', pet.happiness < 25);
     
-    document.getElementById('cleanliness-bar').style.width = pet.cleanliness + '%';
+    const cleanlinessBar = document.getElementById('cleanliness-bar');
+    cleanlinessBar.style.width = pet.cleanliness + '%';
     document.getElementById('cleanliness-value').textContent = Math.round(pet.cleanliness);
+    // Toggle low warning class when cleanliness is below 25
+    cleanlinessBar.classList.toggle('low', pet.cleanliness < 25);
     
     // Update pet name
     document.getElementById('pet-name').textContent = pet.name;

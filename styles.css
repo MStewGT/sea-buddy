@@ -132,7 +132,23 @@ body {
     width: 100%;
     background: linear-gradient(90deg, var(--teal), var(--aqua));
     border-radius: 10px;
-    transition: width 0.3s ease;
+    transition: width 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Low stat warning - shows when stat drops below 25 */
+.stat-fill.low {
+    background: linear-gradient(90deg, var(--coral), #ff9999);
+    box-shadow: 0 0 8px rgba(255, 127, 127, 0.6);
+    animation: pulse-warning 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-warning {
+    0%, 100% {
+        box-shadow: 0 0 8px rgba(255, 127, 127, 0.6);
+    }
+    50% {
+        box-shadow: 0 0 14px rgba(255, 127, 127, 0.9);
+    }
 }
 
 .stat-value {
