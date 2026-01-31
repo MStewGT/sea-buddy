@@ -95,6 +95,9 @@ function init() {
     // Wire up action buttons
     setupButtons();
     
+    // Start the stat decay timer - stats decrease every 10 seconds!
+    startDecayTimer();
+    
     console.log('🐙 SeaBuddy is ready! Have fun caring for your pet!');
 }
 
@@ -178,6 +181,44 @@ function setupButtons() {
     document.getElementById('btn-play').addEventListener('click', play);
     document.getElementById('btn-clean').addEventListener('click', clean);
     document.getElementById('btn-sleep').addEventListener('click', sleep);
+}
+
+// --- Stat Decay System ---
+// Stats decay over time to make caring for your pet meaningful!
+// Decay happens every 10 seconds (10000 milliseconds)
+
+const DECAY_INTERVAL = 10000; // 10 seconds in milliseconds
+const DECAY_RATES = {
+    hunger: 5,       // -5 every 10 seconds
+    happiness: 3,    // -3 every 10 seconds
+    cleanliness: 4   // -4 every 10 seconds
+};
+const SLEEP_DECAY_MULTIPLIER = 0.3; // Decay is 70% slower during sleep
+
+// This function runs every 10 seconds to decrease stats
+function decayStats() {
+    // Calculate the decay multiplier based on whether pet is sleeping
+    const multiplier = pet.sleeping ? SLEEP_DECAY_MULTIPLIER : 1;
+    
+    // Apply decay to each stat
+    pet.hunger = clamp(pet.hunger - (DECAY_RATES.hunger * multiplier), 0, 100);
+    pet.happiness = clamp(pet.happiness - (DECAY_RATES.happiness * multiplier), 0, 100);
+    pet.cleanliness = clamp(pet.cleanliness - (DECAY_RATES.cleanliness * multiplier), 0, 100);
+    
+    // Update the display
+    render();
+}
+
+// Start the decay timer
+let decayTimer = null;
+
+function startDecayTimer() {
+    // Make sure we don't have multiple timers running
+    if (decayTimer) {
+        clearInterval(decayTimer);
+    }
+    // Start the decay interval
+    decayTimer = setInterval(decayStats, DECAY_INTERVAL);
 }
 
 // --- Start the app when the page loads ---

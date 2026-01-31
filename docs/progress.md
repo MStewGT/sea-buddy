@@ -17,8 +17,8 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 - [ ] **SB-005** Add subtle tank ambience (bubbles overlay) (P2)
 
 ### Epic: Game State & Mechanics
-- [ ] **SB-006** Implement pet state model and clamped stats (0-100) (P0)
-- [ ] **SB-007** Implement stat decay every 10 seconds (slower during sleep) (P0)
+- [x] **SB-006** Implement pet state model and clamped stats (0-100) (P0)
+- [x] **SB-007** Implement stat decay every 10 seconds (slower during sleep) (P0)
 
 ### Epic: Actions & Controls
 - [ ] **SB-008** Wire up action buttons to modify stats (P0)
@@ -42,3 +42,5 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 ## Completed Tasks Log
 - **SB-001** (2025-01-XX): Created minimal web project structure with index.html, styles.css, app.js, and README.md. Project runs by opening index.html in a browser with no build step required.
 - **SB-004** (2025-01-XX): Added pixel pet rendering with a 16x16 HTML/CSS grid. Implemented drawSprite() function and created a cute purple octopus as the default pet. Sprite data is separate from rendering logic for easy customization.
+- **SB-006** (2025-01-XX): Pet state model was already implemented in prior tasks - clamp() helper exists and pet object has all required properties.
+- **SB-007** (2025-01-XX): Implemented stat decay system - hunger decreases by 5, happiness by 3, and cleanliness by 4 every 10 seconds. During sleep, decay is reduced by 70% (multiplier 0.3). UI updates immediately after each decay tick.
