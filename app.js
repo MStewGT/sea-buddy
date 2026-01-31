@@ -30,7 +30,8 @@ function saveState() {
             cleanliness: pet.cleanliness,
             zeroTimer: pet.zeroTimer,
             sickTimer: pet.sickTimer,
-            dead: pet.dead
+            dead: pet.dead,
+            petSpriteFile: currentPetSprite?.file || null
             // Note: sleeping is not saved - pet wakes up on page reload
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
@@ -68,6 +69,9 @@ function loadState() {
             if (typeof data.dead === 'boolean') {
                 pet.dead = data.dead;
             }
+            if (typeof data.petSpriteFile === 'string') {
+                setPetSpriteFromFile(data.petSpriteFile);
+            }
             console.log('🐙 Welcome back! Your pet remembers you!');
         }
     } catch (e) {
@@ -76,185 +80,35 @@ function loadState() {
     }
 }
 
-// --- Sprite Data ---
-// Each sprite is a 16x16 grid of colors
-// '_' means transparent, other letters are color codes
-// Try changing the colors or drawing your own pet!
-
-const SPRITE_COLORS = {
-    '_': 'transparent',      // Empty/transparent
-    'p': '#9b59b6',          // Purple (octopus body)
-    'd': '#7d3c98',          // Dark purple (shading)
-    'w': '#ffffff',          // White (eyes)
-    'b': '#000000',          // Black (pupils)
-    'k': '#ff9ff3',          // Pink (cheeks)
-    'l': '#8e44ad',          // Light purple (tentacles)
-    't': '#8b7355',          // Brown (turtle shell)
-    'g': '#7cb342',          // Green (turtle body)
-    'h': '#6d4c41',          // Dark brown (turtle head)
-    's': '#90a4ae',          // Gray (shark)
-    'f': '#ff9800',          // Orange (fish)
-    'y': '#fbc02d',          // Yellow (fish accent)
-    'c': '#4dd0e1',          // Cyan (dolphin)
-    'e': '#e0e0e0',          // Light gray (dolphin)
-    'o': '#ff6f00',          // Dark orange (sea horse)
-    'r': '#ff5722',          // Red (starfish)
-    'x': '#ff7043'           // Red-orange (starfish detail)
-};
-
-// Octopus sprite - round head with visible tentacles
-const OCTOPUS_SPRITE = [
-    '_____ppppp______',
-    '____ppppppp_____',
-    '___ppppppppp____',
-    '__ppppppppppp___',
-    '__pppwwpwwppp___',
-    '__pppbwbwbppp___',
-    '__ppppppppppp___',
-    '___ppkpppkpp____',
-    '__ppppppppppp___',
-    '_ldppppppppdl___',
-    'l__pppppppp__l__',
-    'l__pppppppp__l__',
-    '_l__pp__pp__l___',
-    '__l_pp__pp_l____',
-    '____p____p______',
-    '____p____p______'
+// --- Pet Sprite Assets ---
+// Sprites are individual image files located in assets/pets
+const PET_ASSETS = [
+    { name: 'Anglerfish', file: 'Anglerfish.png' },
+    { name: 'Clownfish', file: 'Clownfish.png' },
+    { name: 'Crab', file: 'Crab.png' },
+    { name: 'Eel', file: 'Eel.png' },
+    { name: 'Jellyfish', file: 'Jellyfish.png' },
+    { name: 'Seahorse', file: 'Seahorse.png' },
+    { name: 'Shark', file: 'Shark.png' },
+    { name: 'Shrimp', file: 'Shrimp.png' },
+    { name: 'Starfish', file: 'Starfish.png' },
+    { name: 'Stingray', file: 'Stingray.png' }
 ];
 
-// Sea Turtle sprite - shell with flippers and head
-const SEA_TURTLE_SPRITE = [
-    '______hhhh______',
-    '_____hggggh_____',
-    '____hggggggh____',
-    '___tttgggggttt__',
-    '__tttggtttggtt__',
-    '__ttggtwwtggtt__',
-    '__ttggtbwggtt___',
-    '___ttggggggtt___',
-    '____tggggggt____',
-    '_____tggggt_____',
-    '__t____gg____t__',
-    '_tt____gg____tt_',
-    '______gg________',
-    '______gg________',
-    '________________',
-    '________________'
+// Currently selected pet sprite asset
+let currentPetSprite = PET_ASSETS[0];
+let hasSavedSprite = false;
+let petMoveTimer = null;
+
+// Trash assets for cleanliness decoration
+const TRASH_ASSETS = [
+    { name: 'Apple', file: 'Apple.png' },
+    { name: 'Bottle', file: 'Bottle.png' },
+    { name: 'Can', file: 'Can.png' },
+    { name: 'Lure', file: 'Lure.png' }
 ];
 
-// Shark sprite - pointed nose, dorsal fin, tail
-const SHARK_SPRITE = [
-    '________ssss____',
-    '_______ssssss___',
-    '______ssssssss__',
-    '____ssssssssss__',
-    '___sssswwssssss_',
-    '__ssssbwbssssss_',
-    '_ssssssssssssss_',
-    'sssssssssssssss_',
-    '__sssssssssssss_',
-    '___ssssssssssss_',
-    '____ssssssssss__',
-    '__s__ssssssss___',
-    '_ss__sssssss____',
-    '__sssssssss_____',
-    '____ssssss______',
-    '_____ss_________'
-];
-
-// Dolphin sprite - arched body with fluke
-const DOLPHIN_SPRITE = [
-    '______cccc______',
-    '_____cccccc_____',
-    '____cccccccc____',
-    '___ccccwwcccc___',
-    '___cccbcbcccc___',
-    '__ccccccccccc___',
-    '__ccccceeeecc___',
-    '__cccccccccccc__',
-    '___cccccccccc___',
-    '____cccccccc____',
-    '____eee__eee____',
-    '___eeee__eeee___',
-    '__ee________ee__',
-    '_ee__________ee_',
-    '________________',
-    '________________'
-];
-
-// Fish sprite - clear tail and fins
-const FISH_SPRITE = [
-    '_____fffff______',
-    '____fffffff_____',
-    '___ffyyyyfff____',
-    '__ffyyyyyffff___',
-    '_ffwyyyyyfffff__',
-    '_ffbwfyyyyffff__',
-    '_ffffyyyyffff___',
-    '__fffyyyyfff____',
-    '___fffffff______',
-    '____fffff_______',
-    '_____ff_________',
-    '____ff__________',
-    '___ff___________',
-    '__f_____________',
-    '________________',
-    '________________'
-];
-
-// Sea Horse sprite - curved body and curled tail
-const SEA_HORSE_SPRITE = [
-    '_____ooo________',
-    '____ooooo_______',
-    '___ooooooo______',
-    '__ooowwooo_______',
-    '__ooobwboo_______',
-    '__ooooooo_______',
-    '___ooooo________',
-    '____oooo________',
-    '____oooo________',
-    '____oooo________',
-    '____oooo________',
-    '___ooooo________',
-    '__oooooo________',
-    '_ooooooo________',
-    '_ooooooo________',
-    '__ooo___________'
-];
-
-// Starfish sprite - distinct five arms
-const STARFISH_SPRITE = [
-    '_______rr_______',
-    '______rxxr______',
-    '_____rrxxrr_____',
-    '____rrrxxrrr____',
-    '___rrrrxxrrrr___',
-    '__rrrrrxxrrrrr__',
-    '_rrrrrrxxrrrrrr_',
-    'rrrrrrrxxrrrrrrr',
-    '_rrrrrrxxrrrrrr_',
-    '__rrrrrxxrrrrr__',
-    '___rrrrxxrrrr___',
-    '____rrrxxrrr____',
-    '_____rrxxrr_____',
-    '______rxxr______',
-    '_______rr_______',
-    '________________'
-];
-
-// Array of all available pets for randomization
-const PET_SPRITES = [
-    { name: 'Octopus', sprite: OCTOPUS_SPRITE },
-    { name: 'Sea Turtle', sprite: SEA_TURTLE_SPRITE },
-    { name: 'Shark', sprite: SHARK_SPRITE },
-    { name: 'Dolphin', sprite: DOLPHIN_SPRITE },
-    { name: 'Fish', sprite: FISH_SPRITE },
-    { name: 'Sea Horse', sprite: SEA_HORSE_SPRITE },
-    { name: 'Starfish', sprite: STARFISH_SPRITE }
-];
-
-// Currently selected pet sprite
-let currentPetSprite = OCTOPUS_SPRITE;
+let trashItems = [];
 
 // --- Helper Functions ---
 
@@ -267,9 +121,59 @@ function clamp(value, min, max) {
 // --- Pet Selection ---
 // Randomly select a pet sprite from the available options
 function selectRandomPet() {
-    const randomIndex = Math.floor(Math.random() * PET_SPRITES.length);
-    currentPetSprite = PET_SPRITES[randomIndex].sprite;
-    console.log('🌊 A wild ' + PET_SPRITES[randomIndex].name + ' appears!');
+    const randomIndex = Math.floor(Math.random() * PET_ASSETS.length);
+    currentPetSprite = PET_ASSETS[randomIndex];
+    updatePetSprite();
+    console.log('🌊 A wild ' + PET_ASSETS[randomIndex].name + ' appears!');
+}
+
+// Restore a pet sprite from a saved filename
+function setPetSpriteFromFile(fileName) {
+    const match = PET_ASSETS.find(asset => asset.file === fileName);
+    if (match) {
+        currentPetSprite = match;
+        hasSavedSprite = true;
+        updatePetSprite();
+    }
+}
+
+// Update the pet sprite image in the tank
+function updatePetSprite() {
+    const sprite = document.getElementById('pet-sprite');
+    if (!sprite) {
+        return;
+    }
+    sprite.src = 'assets/pets/' + currentPetSprite.file;
+    sprite.alt = currentPetSprite.name;
+}
+
+// --- Pet Movement ---
+function movePetRandomly() {
+    const tank = document.getElementById('tank');
+    const petGrid = document.getElementById('pet-grid');
+    if (!tank || !petGrid) {
+        return;
+    }
+
+    const tankRect = tank.getBoundingClientRect();
+    const petRect = petGrid.getBoundingClientRect();
+
+    const maxX = Math.max(0, tankRect.width - petRect.width);
+    const maxY = Math.max(0, tankRect.height - petRect.height);
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    petGrid.style.left = `${x}px`;
+    petGrid.style.top = `${y}px`;
+}
+
+function startPetMovement() {
+    if (petMoveTimer) {
+        clearInterval(petMoveTimer);
+    }
+    movePetRandomly();
+    petMoveTimer = setInterval(movePetRandomly, 3000);
 }
 
 // --- Sickness Check ---
@@ -354,6 +258,9 @@ function render() {
     } else {
         tank.classList.remove('sick');
     }
+
+    // Update trash decorations based on cleanliness
+    updateTrashLayer();
     
     // Disable buttons if pet is dead
     const buttons = ['btn-feed', 'btn-play', 'btn-clean', 'btn-sleep'];
@@ -371,20 +278,67 @@ function render() {
     }
 }
 
+// --- Trash Decorations ---
+function getTrashTargetCount() {
+    if (pet.cleanliness >= 80) return 0;
+    if (pet.cleanliness >= 60) return 1;
+    if (pet.cleanliness >= 40) return 2;
+    if (pet.cleanliness >= 20) return 3;
+    return 4;
+}
+
+function createTrashItem() {
+    const asset = TRASH_ASSETS[Math.floor(Math.random() * TRASH_ASSETS.length)];
+    const item = document.createElement('img');
+    item.className = 'trash-item';
+    item.src = 'assets/trash/' + asset.file;
+    item.alt = '';
+    item.style.left = (Math.random() * 70 + 10) + '%';
+    item.style.top = (Math.random() * 60 + 20) + '%';
+    return item;
+}
+
+function updateTrashLayer() {
+    const layer = document.getElementById('trash-layer');
+    if (!layer) {
+        return;
+    }
+
+    const target = getTrashTargetCount();
+
+    while (trashItems.length < target) {
+        const item = createTrashItem();
+        trashItems.push(item);
+        layer.appendChild(item);
+    }
+
+    while (trashItems.length > target) {
+        const item = trashItems.pop();
+        if (item && item.parentNode === layer) {
+            layer.removeChild(item);
+        }
+    }
+}
+
 // --- Initialize the App ---
 // This runs when the page loads
 function init() {
     // Load saved state before first render (if any exists)
     loadState();
     
-    // Randomize pet sprite on initial load
-    selectRandomPet();
+    // Randomize pet sprite on initial load if none was saved
+    if (!hasSavedSprite) {
+        selectRandomPet();
+    }
     
     // Draw initial state
     render();
     
-    // Set up the pixel pet grid and draw the pet
+    // Set up the pet sprite container and draw the pet
     setupPetGrid();
+
+    // Start random pet movement
+    startPetMovement();
     
     // Wire up action buttons
     setupButtons();
@@ -398,44 +352,18 @@ function init() {
     console.log('🐙 SeaBuddy is ready! Have fun caring for your pet!');
 }
 
-// Create the 16x16 pixel grid for the pet
+// Create the pet sprite container
 function setupPetGrid() {
     const grid = document.getElementById('pet-grid');
-    grid.innerHTML = ''; // Clear any existing pixels
-    
-    // Create 256 pixel cells (16 x 16)
-    for (let i = 0; i < 256; i++) {
-        const pixel = document.createElement('div');
-        pixel.className = 'pixel';
-        grid.appendChild(pixel);
-    }
-    
-    // Draw the currently selected pet sprite
-    drawSprite(currentPetSprite);
-}
+    grid.innerHTML = ''; // Clear any existing sprite
 
-// --- Sprite Drawing ---
-// Draws a sprite onto the pixel grid
-// spriteData is an array of 16 strings, each with 16 characters
-function drawSprite(spriteData) {
-    const grid = document.getElementById('pet-grid');
-    const pixels = grid.querySelectorAll('.pixel');
-    
-    // Loop through each row and column
-    for (let row = 0; row < 16; row++) {
-        for (let col = 0; col < 16; col++) {
-            // Calculate which pixel we're coloring
-            const index = row * 16 + col;
-            const pixel = pixels[index];
-            
-            // Get the color code from sprite data
-            const colorCode = spriteData[row][col];
-            const color = SPRITE_COLORS[colorCode] || 'transparent';
-            
-            // Set the pixel's background color
-            pixel.style.backgroundColor = color;
-        }
-    }
+    const sprite = document.createElement('img');
+    sprite.id = 'pet-sprite';
+    sprite.className = 'pet-sprite';
+    sprite.alt = currentPetSprite.name || 'Pet';
+    grid.appendChild(sprite);
+
+    updatePetSprite();
 }
 
 // --- Action Handlers ---
@@ -534,9 +462,13 @@ function newGame() {
     
     // Redraw the pet grid with new sprite
     setupPetGrid();
+
+    // Restart random pet movement
+    startPetMovement();
     
     // Update display with fresh state
     render();
+    saveState();
     
     console.log('🐙 New game started! Your pet is reborn!');
 }
