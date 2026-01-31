@@ -13,7 +13,7 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 - [ ] **SB-003** Apply 'cozy pixel aquarium' theme styling (P0)
 
 ### Epic: Pixel Pet Rendering
-- [ ] **SB-004** Render a pixel pet using an HTML/CSS grid (16x16) (P0)
+- [x] **SB-004** Render a pixel pet using an HTML/CSS grid (16x16) (P0)
 - [ ] **SB-005** Add subtle tank ambience (bubbles overlay) (P2)
 
 ### Epic: Game State & Mechanics
@@ -41,3 +41,4 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 
 ## Completed Tasks Log
 - **SB-001** (2025-01-XX): Created minimal web project structure with index.html, styles.css, app.js, and README.md. Project runs by opening index.html in a browser with no build step required.
+- **SB-004** (2025-01-XX): Added pixel pet rendering with a 16x16 HTML/CSS grid. Implemented drawSprite() function and created a cute purple octopus as the default pet. Sprite data is separate from rendering logic for easy customization.
