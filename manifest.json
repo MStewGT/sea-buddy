@@ -1,0 +1,15 @@
+{
+  "name": "SeaBuddy",
+  "short_name": "SeaBuddy",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1a2b4d",
+  "theme_color": "#3d8b8b",
+  "icons": [
+    {
+      "src": "assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
