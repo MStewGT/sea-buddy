@@ -14,7 +14,7 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 
 ### Epic: Pixel Pet Rendering
 - [x] **SB-004** Render a pixel pet using an HTML/CSS grid (16x16) (P0)
-- [ ] **SB-005** Add subtle tank ambience (bubbles overlay) (P2)
+- [x] **SB-005** Add subtle tank ambience (bubbles overlay) (P2)
 
 ### Epic: Game State & Mechanics
 - [x] **SB-006** Implement pet state model and clamped stats (0-100) (P0)
@@ -54,3 +54,4 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 - **SB-015** (2025-01-XX): QA pass completed - validated all game mechanics against PRD. Action deltas correct, decay system works (10s interval, sleep multiplier 0.3), mood thresholds (>70 thriving, <25 needs help), sickness triggers after 30s at 0 and clears when all >20. No JS syntax errors. Responsive layout verified.
 - **SB-014** (2025-01-XX): Added localStorage persistence. Pet state (name, hunger, happiness, cleanliness, zeroTimer) saves after actions and decay ticks. State loads on page startup with validation and fallback to defaults. Sleeping state intentionally not persisted - pet wakes up on refresh.
 - **SB-013** (2025-01-XX): Added pet name editing feature. Players can click the pencil icon next to the name to edit it inline. Name is saved to localStorage and persists across sessions. Defaults to 'SeaBuddy' if left empty.
+- **SB-005** (2025-01-XX): Added subtle bubble overlay to aquarium tank. Five animated bubbles float up at different speeds and positions using CSS keyframe animations. Bubbles use pointer-events:none and stay behind the pet to avoid distraction.
