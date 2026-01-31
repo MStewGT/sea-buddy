@@ -5,7 +5,7 @@
 // --- Pet State ---
 // This object holds all the data about your pet!
 // Try changing the starting values to see what happens.
-const pet = {
+let pet = {
     name: "SeaBuddy",
     hunger: 100,       // How full is the pet? (0 = starving, 100 = full)
     happiness: 100,    // How happy is the pet? (0 = sad, 100 = joyful)
@@ -13,6 +13,58 @@ const pet = {
     sleeping: false,   // Is the pet sleeping right now?
     zeroTimer: 0       // Counts seconds any stat has been at 0
 };
+
+// --- localStorage Persistence ---
+// Saves your pet's progress so it's still there when you come back!
+const STORAGE_KEY = 'seabuddy_pet';
+
+// Save pet state to localStorage
+function saveState() {
+    try {
+        const dataToSave = {
+            name: pet.name,
+            hunger: pet.hunger,
+            happiness: pet.happiness,
+            cleanliness: pet.cleanliness,
+            zeroTimer: pet.zeroTimer
+            // Note: sleeping is not saved - pet wakes up on page reload
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+    } catch (e) {
+        // localStorage might be unavailable or full - that's okay!
+        console.warn('Could not save pet state:', e);
+    }
+}
+
+// Load pet state from localStorage
+function loadState() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            const data = JSON.parse(saved);
+            // Validate and restore each value, using defaults if invalid
+            if (typeof data.name === 'string' && data.name.length > 0) {
+                pet.name = data.name;
+            }
+            if (typeof data.hunger === 'number') {
+                pet.hunger = clamp(data.hunger, 0, 100);
+            }
+            if (typeof data.happiness === 'number') {
+                pet.happiness = clamp(data.happiness, 0, 100);
+            }
+            if (typeof data.cleanliness === 'number') {
+                pet.cleanliness = clamp(data.cleanliness, 0, 100);
+            }
+            if (typeof data.zeroTimer === 'number') {
+                pet.zeroTimer = Math.max(0, data.zeroTimer);
+            }
+            console.log('🐙 Welcome back! Your pet remembers you!');
+        }
+    } catch (e) {
+        // If saved data is corrupt, just use defaults
+        console.warn('Could not load pet state:', e);
+    }
+}
 
 // --- Sprite Data ---
 // Each sprite is a 16x16 grid of colors
@@ -134,6 +186,9 @@ function render() {
 // --- Initialize the App ---
 // This runs when the page loads
 function init() {
+    // Load saved state before first render (if any exists)
+    loadState();
+    
     // Draw initial state
     render();
     
@@ -200,6 +255,7 @@ function feed() {
     pet.hunger = clamp(pet.hunger + 15, 0, 100);
     pet.cleanliness = clamp(pet.cleanliness - 2, 0, 100);
     render();
+    saveState();
 }
 
 // Play: +15 happiness, -3 hunger
@@ -207,12 +263,14 @@ function play() {
     pet.happiness = clamp(pet.happiness + 15, 0, 100);
     pet.hunger = clamp(pet.hunger - 3, 0, 100);
     render();
+    saveState();
 }
 
 // Clean: +20 cleanliness
 function clean() {
     pet.cleanliness = clamp(pet.cleanliness + 20, 0, 100);
     render();
+    saveState();
 }
 
 // --- Sleep System ---
@@ -291,6 +349,9 @@ function decayStats() {
     
     // Update the display
     render();
+    
+    // Save progress after decay
+    saveState();
 }
 
 // Start the decay timer
@@ -331,6 +392,11 @@ function checkSickness() {
     
     // Update display if sickness state changed
     render();
+    
+    // Save zeroTimer state periodically (every 5 seconds to reduce writes)
+    if (pet.zeroTimer % 5 === 0) {
+        saveState();
+    }
 }
 
 function startSicknessTimer() {
