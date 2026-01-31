@@ -26,7 +26,7 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 
 ### Epic: Mood & Health System
 - [x] **SB-010** Implement mood evaluation rules (P0)
-- [ ] **SB-011** Implement sickness state when any stat is 0 for 30 seconds (P0)
+- [x] **SB-011** Implement sickness state when any stat is 0 for 30 seconds (P0)
 
 ### Epic: Polish & Feedback
 - [ ] **SB-012** Add visual feedback for low stats (P1)
@@ -47,3 +47,4 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 - **SB-010** (2025-01-XX): Implemented mood evaluation rules with computeMood() function. Sleeping 💤 takes priority, followed by Thriving ✨ (all stats > 70), Needs Help 🥺 (any stat < 25), and Okay 🙂 as default.
 - **SB-008** (2025-01-XX): Action buttons were already wired up - Feed (+15 hunger, -2 cleanliness), Play (+15 happiness, -3 hunger), Clean (+20 cleanliness) all working correctly with proper clamping.
 - **SB-009** (2025-01-XX): Implemented 20-second sleep mode. Pet enters sleep when Sleep button is clicked, mood shows Sleeping 💤, stat decay is reduced by 70%. After 20 seconds, pet wakes up with +5 happiness bonus. Sleep button is disabled during sleep to prevent re-triggering.
+- **SB-011** (2025-01-XX): Implemented sickness state - pet becomes Sick 🤒 when any stat is 0 for 30 seconds continuously. Tank border turns red when sick. Sickness clears when all stats rise above 20.

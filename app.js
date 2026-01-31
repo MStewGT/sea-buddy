@@ -58,6 +58,12 @@ function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
 }
 
+// --- Sickness Check ---
+// Pet becomes sick if any stat has been 0 for 30+ seconds
+function isSick() {
+    return pet.zeroTimer >= 30;
+}
+
 // --- Mood Evaluation ---
 // Determines the pet's mood based on current stats
 // Returns an object with emoji and text for display
@@ -67,12 +73,17 @@ function computeMood() {
         return { emoji: '💤', text: 'Sleeping' };
     }
     
-    // Priority 2: Thriving if all stats are above 70
+    // Priority 2: Sick if any stat was 0 for 30+ seconds
+    if (isSick()) {
+        return { emoji: '🤒', text: 'Sick' };
+    }
+    
+    // Priority 3: Thriving if all stats are above 70
     if (pet.hunger > 70 && pet.happiness > 70 && pet.cleanliness > 70) {
         return { emoji: '✨', text: 'Thriving' };
     }
     
-    // Priority 3: Needs Help if any stat is below 25
+    // Priority 4: Needs Help if any stat is below 25
     if (pet.hunger < 25 || pet.happiness < 25 || pet.cleanliness < 25) {
         return { emoji: '🥺', text: 'Needs Help' };
     }
@@ -101,6 +112,14 @@ function render() {
     const mood = computeMood();
     const moodDisplay = document.getElementById('mood');
     moodDisplay.textContent = mood.emoji + ' ' + mood.text;
+    
+    // Toggle sick visual on tank (red border when sick)
+    const tank = document.getElementById('tank');
+    if (isSick()) {
+        tank.classList.add('sick');
+    } else {
+        tank.classList.remove('sick');
+    }
 }
 
 // --- Initialize the App ---
@@ -117,6 +136,9 @@ function init() {
     
     // Start the stat decay timer - stats decrease every 10 seconds!
     startDecayTimer();
+    
+    // Start the sickness timer - checks every second if any stat is at 0
+    startSicknessTimer();
     
     console.log('🐙 SeaBuddy is ready! Have fun caring for your pet!');
 }
@@ -272,6 +294,43 @@ function startDecayTimer() {
     }
     // Start the decay interval
     decayTimer = setInterval(decayStats, DECAY_INTERVAL);
+}
+
+// --- Sickness Timer System ---
+// Tracks how long any stat has been at 0
+// Pet becomes sick after 30 seconds at 0
+
+let sicknessTimer = null;
+
+// This runs every second to check for zero stats
+function checkSickness() {
+    // Check if any stat is at 0
+    const anyStatZero = pet.hunger === 0 || pet.happiness === 0 || pet.cleanliness === 0;
+    
+    if (anyStatZero) {
+        // Increment the zero timer
+        pet.zeroTimer++;
+    } else {
+        // Reset the zero timer if no stat is at 0
+        pet.zeroTimer = 0;
+    }
+    
+    // Clear sickness when all stats are above 20
+    if (pet.hunger > 20 && pet.happiness > 20 && pet.cleanliness > 20) {
+        pet.zeroTimer = 0;
+    }
+    
+    // Update display if sickness state changed
+    render();
+}
+
+function startSicknessTimer() {
+    // Make sure we don't have multiple timers running
+    if (sicknessTimer) {
+        clearInterval(sicknessTimer);
+    }
+    // Check sickness every 1 second
+    sicknessTimer = setInterval(checkSickness, 1000);
 }
 
 // --- Start the app when the page loads ---
