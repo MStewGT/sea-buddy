@@ -11,7 +11,9 @@ let pet = {
     happiness: 100,    // How happy is the pet? (0 = sad, 100 = joyful)
     cleanliness: 100,  // How clean is the pet? (0 = dirty, 100 = sparkling)
     sleeping: false,   // Is the pet sleeping right now?
-    zeroTimer: 0       // Counts seconds any stat has been at 0
+    zeroTimer: 0,      // Counts seconds any stat has been at 0
+    sickTimer: 0,      // Counts seconds pet has been sick
+    dead: false        // Is the pet dead?
 };
 
 // --- localStorage Persistence ---
@@ -26,7 +28,9 @@ function saveState() {
             hunger: pet.hunger,
             happiness: pet.happiness,
             cleanliness: pet.cleanliness,
-            zeroTimer: pet.zeroTimer
+            zeroTimer: pet.zeroTimer,
+            sickTimer: pet.sickTimer,
+            dead: pet.dead
             // Note: sleeping is not saved - pet wakes up on page reload
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
@@ -58,6 +62,12 @@ function loadState() {
             if (typeof data.zeroTimer === 'number') {
                 pet.zeroTimer = Math.max(0, data.zeroTimer);
             }
+            if (typeof data.sickTimer === 'number') {
+                pet.sickTimer = Math.max(0, data.sickTimer);
+            }
+            if (typeof data.dead === 'boolean') {
+                pet.dead = data.dead;
+            }
             console.log('🐙 Welcome back! Your pet remembers you!');
         }
     } catch (e) {
@@ -73,34 +83,178 @@ function loadState() {
 
 const SPRITE_COLORS = {
     '_': 'transparent',      // Empty/transparent
-    'p': '#9b59b6',          // Purple (body)
+    'p': '#9b59b6',          // Purple (octopus body)
     'd': '#7d3c98',          // Dark purple (shading)
     'w': '#ffffff',          // White (eyes)
     'b': '#000000',          // Black (pupils)
     'k': '#ff9ff3',          // Pink (cheeks)
-    'l': '#8e44ad'           // Light purple (tentacles)
+    'l': '#8e44ad',          // Light purple (tentacles)
+    't': '#8b7355',          // Brown (turtle shell)
+    'g': '#7cb342',          // Green (turtle body)
+    'h': '#6d4c41',          // Dark brown (turtle head)
+    's': '#90a4ae',          // Gray (shark)
+    'f': '#ff9800',          // Orange (fish)
+    'y': '#fbc02d',          // Yellow (fish accent)
+    'c': '#4dd0e1',          // Cyan (dolphin)
+    'e': '#e0e0e0',          // Light gray (dolphin)
+    'o': '#ff6f00',          // Dark orange (sea horse)
+    'r': '#ff5722',          // Red (starfish)
+    'x': '#ff7043'           // Red-orange (starfish detail)
 };
 
-// Octopus sprite - a cute 16x16 pixel octopus!
-// Each row is a string of 16 characters
+// Octopus sprite - round head with visible tentacles
 const OCTOPUS_SPRITE = [
-    '____pppppp______',
-    '___pppppppp_____',
-    '__pppppppppp____',
-    '__ppwwppwwpp____',
-    '__ppbwppbwpp____',
-    '__pppppppppp____',
-    '__ppkpppkppp____',
-    '__pppppppppp____',
-    '___pppppppp_____',
-    '__ldppppppld____',
-    '_ld_pppppp_dl___',
-    '_l__pppppp__l___',
-    'l___pp__pp___l__',
-    '____pp__pp______',
+    '_____ppppp______',
+    '____ppppppp_____',
+    '___ppppppppp____',
+    '__ppppppppppp___',
+    '__pppwwpwwppp___',
+    '__pppbwbwbppp___',
+    '__ppppppppppp___',
+    '___ppkpppkpp____',
+    '__ppppppppppp___',
+    '_ldppppppppdl___',
+    'l__pppppppp__l__',
+    'l__pppppppp__l__',
+    '_l__pp__pp__l___',
+    '__l_pp__pp_l____',
     '____p____p______',
     '____p____p______'
 ];
+
+// Sea Turtle sprite - shell with flippers and head
+const SEA_TURTLE_SPRITE = [
+    '______hhhh______',
+    '_____hggggh_____',
+    '____hggggggh____',
+    '___tttgggggttt__',
+    '__tttggtttggtt__',
+    '__ttggtwwtggtt__',
+    '__ttggtbwggtt___',
+    '___ttggggggtt___',
+    '____tggggggt____',
+    '_____tggggt_____',
+    '__t____gg____t__',
+    '_tt____gg____tt_',
+    '______gg________',
+    '______gg________',
+    '________________',
+    '________________'
+];
+
+// Shark sprite - pointed nose, dorsal fin, tail
+const SHARK_SPRITE = [
+    '________ssss____',
+    '_______ssssss___',
+    '______ssssssss__',
+    '____ssssssssss__',
+    '___sssswwssssss_',
+    '__ssssbwbssssss_',
+    '_ssssssssssssss_',
+    'sssssssssssssss_',
+    '__sssssssssssss_',
+    '___ssssssssssss_',
+    '____ssssssssss__',
+    '__s__ssssssss___',
+    '_ss__sssssss____',
+    '__sssssssss_____',
+    '____ssssss______',
+    '_____ss_________'
+];
+
+// Dolphin sprite - arched body with fluke
+const DOLPHIN_SPRITE = [
+    '______cccc______',
+    '_____cccccc_____',
+    '____cccccccc____',
+    '___ccccwwcccc___',
+    '___cccbcbcccc___',
+    '__ccccccccccc___',
+    '__ccccceeeecc___',
+    '__cccccccccccc__',
+    '___cccccccccc___',
+    '____cccccccc____',
+    '____eee__eee____',
+    '___eeee__eeee___',
+    '__ee________ee__',
+    '_ee__________ee_',
+    '________________',
+    '________________'
+];
+
+// Fish sprite - clear tail and fins
+const FISH_SPRITE = [
+    '_____fffff______',
+    '____fffffff_____',
+    '___ffyyyyfff____',
+    '__ffyyyyyffff___',
+    '_ffwyyyyyfffff__',
+    '_ffbwfyyyyffff__',
+    '_ffffyyyyffff___',
+    '__fffyyyyfff____',
+    '___fffffff______',
+    '____fffff_______',
+    '_____ff_________',
+    '____ff__________',
+    '___ff___________',
+    '__f_____________',
+    '________________',
+    '________________'
+];
+
+// Sea Horse sprite - curved body and curled tail
+const SEA_HORSE_SPRITE = [
+    '_____ooo________',
+    '____ooooo_______',
+    '___ooooooo______',
+    '__ooowwooo_______',
+    '__ooobwboo_______',
+    '__ooooooo_______',
+    '___ooooo________',
+    '____oooo________',
+    '____oooo________',
+    '____oooo________',
+    '____oooo________',
+    '___ooooo________',
+    '__oooooo________',
+    '_ooooooo________',
+    '_ooooooo________',
+    '__ooo___________'
+];
+
+// Starfish sprite - distinct five arms
+const STARFISH_SPRITE = [
+    '_______rr_______',
+    '______rxxr______',
+    '_____rrxxrr_____',
+    '____rrrxxrrr____',
+    '___rrrrxxrrrr___',
+    '__rrrrrxxrrrrr__',
+    '_rrrrrrxxrrrrrr_',
+    'rrrrrrrxxrrrrrrr',
+    '_rrrrrrxxrrrrrr_',
+    '__rrrrrxxrrrrr__',
+    '___rrrrxxrrrr___',
+    '____rrrxxrrr____',
+    '_____rrxxrr_____',
+    '______rxxr______',
+    '_______rr_______',
+    '________________'
+];
+
+// Array of all available pets for randomization
+const PET_SPRITES = [
+    { name: 'Octopus', sprite: OCTOPUS_SPRITE },
+    { name: 'Sea Turtle', sprite: SEA_TURTLE_SPRITE },
+    { name: 'Shark', sprite: SHARK_SPRITE },
+    { name: 'Dolphin', sprite: DOLPHIN_SPRITE },
+    { name: 'Fish', sprite: FISH_SPRITE },
+    { name: 'Sea Horse', sprite: SEA_HORSE_SPRITE },
+    { name: 'Starfish', sprite: STARFISH_SPRITE }
+];
+
+// Currently selected pet sprite
+let currentPetSprite = OCTOPUS_SPRITE;
 
 // --- Helper Functions ---
 
@@ -110,32 +264,51 @@ function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
 }
 
+// --- Pet Selection ---
+// Randomly select a pet sprite from the available options
+function selectRandomPet() {
+    const randomIndex = Math.floor(Math.random() * PET_SPRITES.length);
+    currentPetSprite = PET_SPRITES[randomIndex].sprite;
+    console.log('🌊 A wild ' + PET_SPRITES[randomIndex].name + ' appears!');
+}
+
 // --- Sickness Check ---
 // Pet becomes sick if any stat has been 0 for 30+ seconds
 function isSick() {
     return pet.zeroTimer >= 30;
 }
 
+// --- Death Check ---
+// Pet dies if sick for 60+ seconds (1 minute)
+function isDead() {
+    return pet.dead;
+}
+
 // --- Mood Evaluation ---
 // Determines the pet's mood based on current stats
 // Returns an object with emoji and text for display
 function computeMood() {
-    // Priority 1: Sleeping overrides other moods
+    // Priority 1: Dead overrides everything
+    if (isDead()) {
+        return { emoji: '☠️', text: 'Gone... 💔' };
+    }
+    
+    // Priority 2: Sleeping overrides other moods
     if (pet.sleeping) {
         return { emoji: '💤', text: 'Sleeping' };
     }
     
-    // Priority 2: Sick if any stat was 0 for 30+ seconds
+    // Priority 3: Sick if any stat was 0 for 30+ seconds
     if (isSick()) {
         return { emoji: '🤒', text: 'Sick' };
     }
     
-    // Priority 3: Thriving if all stats are above 70
+    // Priority 4: Thriving if all stats are above 70
     if (pet.hunger > 70 && pet.happiness > 70 && pet.cleanliness > 70) {
         return { emoji: '✨', text: 'Thriving' };
     }
     
-    // Priority 4: Needs Help if any stat is below 25
+    // Priority 5: Needs Help if any stat is below 25
     if (pet.hunger < 25 || pet.happiness < 25 || pet.cleanliness < 25) {
         return { emoji: '🥺', text: 'Needs Help' };
     }
@@ -181,6 +354,21 @@ function render() {
     } else {
         tank.classList.remove('sick');
     }
+    
+    // Disable buttons if pet is dead
+    const buttons = ['btn-feed', 'btn-play', 'btn-clean', 'btn-sleep'];
+    buttons.forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+            btn.disabled = isDead();
+        }
+    });
+    
+    // Show New Game button only when pet is dead
+    const newGameBtn = document.getElementById('btn-new-game');
+    if (newGameBtn) {
+        newGameBtn.style.display = isDead() ? 'block' : 'none';
+    }
 }
 
 // --- Initialize the App ---
@@ -189,10 +377,13 @@ function init() {
     // Load saved state before first render (if any exists)
     loadState();
     
+    // Randomize pet sprite on initial load
+    selectRandomPet();
+    
     // Draw initial state
     render();
     
-    // Set up the pixel pet grid and draw the octopus
+    // Set up the pixel pet grid and draw the pet
     setupPetGrid();
     
     // Wire up action buttons
@@ -219,8 +410,8 @@ function setupPetGrid() {
         grid.appendChild(pixel);
     }
     
-    // Draw the default octopus sprite
-    drawSprite(OCTOPUS_SPRITE);
+    // Draw the currently selected pet sprite
+    drawSprite(currentPetSprite);
 }
 
 // --- Sprite Drawing ---
@@ -316,6 +507,40 @@ function wakeUp() {
     render();
 }
 
+// --- New Game ---
+// Resets everything and starts over
+function newGame() {
+    // Clear localStorage to remove all saved data
+    try {
+        localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+        console.warn('Could not clear localStorage:', e);
+    }
+    
+    // Randomize pet sprite
+    selectRandomPet();
+    
+    // Reset pet to initial state
+    pet = {
+        name: "SeaBuddy",
+        hunger: 100,
+        happiness: 100,
+        cleanliness: 100,
+        sleeping: false,
+        zeroTimer: 0,
+        sickTimer: 0,
+        dead: false
+    };
+    
+    // Redraw the pet grid with new sprite
+    setupPetGrid();
+    
+    // Update display with fresh state
+    render();
+    
+    console.log('🐙 New game started! Your pet is reborn!');
+}
+
 // --- Wire Up Buttons ---
 // Connects each button to its action function
 function setupButtons() {
@@ -323,6 +548,7 @@ function setupButtons() {
     document.getElementById('btn-play').addEventListener('click', play);
     document.getElementById('btn-clean').addEventListener('click', clean);
     document.getElementById('btn-sleep').addEventListener('click', sleep);
+    document.getElementById('btn-new-game').addEventListener('click', newGame);
     
     // Name editing functionality
     setupNameEditing();
@@ -396,6 +622,7 @@ const DECAY_RATES = {
     cleanliness: 4   // -4 every 10 seconds
 };
 const SLEEP_DECAY_MULTIPLIER = 0.3; // Decay is 70% slower during sleep
+const DEATH_TIME = 60;               // Pet dies after 60 seconds of sickness
 
 // This function runs every 10 seconds to decrease stats
 function decayStats() {
@@ -432,8 +659,13 @@ function startDecayTimer() {
 
 let sicknessTimer = null;
 
-// This runs every second to check for zero stats
+// This runs every second to check for zero stats and manage sickness
 function checkSickness() {
+    // Don't track sickness if already dead
+    if (isDead()) {
+        return;
+    }
+    
     // Check if any stat is at 0
     const anyStatZero = pet.hunger === 0 || pet.happiness === 0 || pet.cleanliness === 0;
     
@@ -448,13 +680,28 @@ function checkSickness() {
     // Clear sickness when all stats are above 20
     if (pet.hunger > 20 && pet.happiness > 20 && pet.cleanliness > 20) {
         pet.zeroTimer = 0;
+        pet.sickTimer = 0;  // Also reset sick timer when recovered
+    }
+    
+    // Track how long pet has been sick
+    if (isSick()) {
+        pet.sickTimer++;
+        
+        // Pet dies after 60 seconds of sickness
+        if (pet.sickTimer >= DEATH_TIME) {
+            pet.dead = true;
+            console.log('💔 Oh no! Your pet has passed away...');
+        }
+    } else {
+        // Reset sick timer when pet is no longer sick
+        pet.sickTimer = 0;
     }
     
     // Update display if sickness state changed
     render();
     
-    // Save zeroTimer state periodically (every 5 seconds to reduce writes)
-    if (pet.zeroTimer % 5 === 0) {
+    // Save state periodically (every 5 seconds to reduce writes)
+    if ((pet.zeroTimer % 5 === 0) || (pet.sickTimer % 5 === 0) || pet.dead) {
         saveState();
     }
 }

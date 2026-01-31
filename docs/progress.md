@@ -27,6 +27,11 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 ### Epic: Mood & Health System
 - [x] **SB-010** Implement mood evaluation rules (P0)
 - [x] **SB-011** Implement sickness state when any stat is 0 for 30 seconds (P0)
+- [x] **SB-016** Implement pet death after 1 minute of sickness (P1)
+- [x] **SB-017** Add "New Game" button to restart after death (P1)
+
+### Epic: Pet Variety
+- [x] **SB-018** Randomize pet sprite on load and new game (P2)
 
 ### Epic: Polish & Feedback
 - [x] **SB-012** Add visual feedback for low stats (P1)
@@ -52,6 +57,9 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 - **SB-011** (2025-01-XX): Implemented sickness state - pet becomes Sick 🤒 when any stat is 0 for 30 seconds continuously. Tank border turns red when sick. Sickness clears when all stats rise above 20.
 - **SB-012** (2025-01-XX): Added visual feedback for low stats. Stat bars turn coral/red with a gentle pulsing glow when below 25. Smooth transitions help kids notice which stat needs attention without being overly flashy.
 - **SB-015** (2025-01-XX): QA pass completed - validated all game mechanics against PRD. Action deltas correct, decay system works (10s interval, sleep multiplier 0.3), mood thresholds (>70 thriving, <25 needs help), sickness triggers after 30s at 0 and clears when all >20. No JS syntax errors. Responsive layout verified.
-- **SB-014** (2025-01-XX): Added localStorage persistence. Pet state (name, hunger, happiness, cleanliness, zeroTimer) saves after actions and decay ticks. State loads on page startup with validation and fallback to defaults. Sleeping state intentionally not persisted - pet wakes up on refresh.
+- **SB-014** (2025-01-XX): Added localStorage persistence. Pet state (name, hunger, happiness, cleanliness, zeroTimer, sickTimer, dead) saves after actions and decay ticks. State loads on page startup with validation and fallback to defaults. Sleeping state intentionally not persisted - pet wakes up on refresh.
 - **SB-013** (2025-01-XX): Added pet name editing feature. Players can click the pencil icon next to the name to edit it inline. Name is saved to localStorage and persists across sessions. Defaults to 'SeaBuddy' if left empty.
 - **SB-005** (2025-01-XX): Added subtle bubble overlay to aquarium tank. Five animated bubbles float up at different speeds and positions using CSS keyframe animations. Bubbles use pointer-events:none and stay behind the pet to avoid distraction.
+- **SB-016** (2025-01-XX): Implemented pet death system. Pet dies after 60 seconds of sickness (1 minute total). Death is tracked with a separate `sickTimer` that increments each second pet is sick. Once dead, pet displays ☠️ mood, all action buttons disable, and death state persists across page reloads via localStorage.
+- **SB-017** (2025-01-XX): Added "New Game" button that appears when pet is dead. Clicking it clears all localStorage data and resets pet to factory defaults (100/100/100 stats, dead=false). Complete restart with fresh slate.
+- **SB-018** (2025-01-XX): Implemented pet sprite randomization. On initial load and when starting a new game, the system randomly selects one of 7 different ocean creatures: Octopus, Sea Turtle, Shark, Dolphin, Fish, Sea Horse, or Starfish. Each pet has a unique 16x16 pixel sprite with custom color palette. Console logs which pet was selected.

@@ -326,6 +326,13 @@ body {
     transform: none;
 }
 
+/* --- New Game Button --- */
+.new-game-btn {
+    background: linear-gradient(180deg, #ff9f7f 0%, #ff7f5f 100%);
+    grid-column: 1 / -1;
+    font-weight: bold;
+}
+
 /* --- Responsive Adjustments --- */
 @media (max-width: 360px) {
     #pet-name {
