@@ -323,6 +323,66 @@ function setupButtons() {
     document.getElementById('btn-play').addEventListener('click', play);
     document.getElementById('btn-clean').addEventListener('click', clean);
     document.getElementById('btn-sleep').addEventListener('click', sleep);
+    
+    // Name editing functionality
+    setupNameEditing();
+}
+
+// --- Pet Name Editing ---
+// Allows the player to personalize their pet's name
+function setupNameEditing() {
+    const nameContainer = document.getElementById('name-container');
+    const editBtn = document.getElementById('btn-edit-name');
+    const nameInput = document.getElementById('name-input');
+    
+    // Start editing when pencil button is clicked
+    editBtn.addEventListener('click', function() {
+        nameContainer.classList.add('editing');
+        nameInput.value = pet.name;
+        nameInput.focus();
+        nameInput.select();
+    });
+    
+    // Save name when Enter is pressed
+    nameInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            saveName();
+        } else if (e.key === 'Escape') {
+            cancelEditing();
+        }
+    });
+    
+    // Save name when input loses focus
+    nameInput.addEventListener('blur', function() {
+        saveName();
+    });
+}
+
+// Save the new pet name
+function saveName() {
+    const nameContainer = document.getElementById('name-container');
+    const nameInput = document.getElementById('name-input');
+    
+    // Get the trimmed value
+    const newName = nameInput.value.trim();
+    
+    // Use the new name if valid, otherwise keep default
+    if (newName.length > 0) {
+        pet.name = newName;
+    } else {
+        pet.name = 'SeaBuddy';
+    }
+    
+    // Exit editing mode and update display
+    nameContainer.classList.remove('editing');
+    render();
+    saveState();
+}
+
+// Cancel editing and restore previous name
+function cancelEditing() {
+    const nameContainer = document.getElementById('name-container');
+    nameContainer.classList.remove('editing');
 }
 
 // --- Stat Decay System ---

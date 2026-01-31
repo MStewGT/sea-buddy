@@ -30,7 +30,7 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 
 ### Epic: Polish & Feedback
 - [x] **SB-012** Add visual feedback for low stats (P1)
-- [ ] **SB-013** Add a simple pet name input (P2)
+- [x] **SB-013** Add a simple pet name input (P2)
 - [x] **SB-014** Add local persistence using localStorage (P2)
 
 ### Epic: QA & Acceptance
@@ -53,3 +53,4 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 - **SB-012** (2025-01-XX): Added visual feedback for low stats. Stat bars turn coral/red with a gentle pulsing glow when below 25. Smooth transitions help kids notice which stat needs attention without being overly flashy.
 - **SB-015** (2025-01-XX): QA pass completed - validated all game mechanics against PRD. Action deltas correct, decay system works (10s interval, sleep multiplier 0.3), mood thresholds (>70 thriving, <25 needs help), sickness triggers after 30s at 0 and clears when all >20. No JS syntax errors. Responsive layout verified.
 - **SB-014** (2025-01-XX): Added localStorage persistence. Pet state (name, hunger, happiness, cleanliness, zeroTimer) saves after actions and decay ticks. State loads on page startup with validation and fallback to defaults. Sleeping state intentionally not persisted - pet wakes up on refresh.
+- **SB-013** (2025-01-XX): Added pet name editing feature. Players can click the pencil icon next to the name to edit it inline. Name is saved to localStorage and persists across sessions. Defaults to 'SeaBuddy' if left empty.

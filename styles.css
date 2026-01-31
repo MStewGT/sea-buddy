@@ -48,9 +48,66 @@ body {
     color: var(--text-light);
 }
 
+#name-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
 #pet-name {
     font-size: 2rem;
-    margin-bottom: 0.25rem;
+    margin: 0;
+}
+
+.edit-name-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    transition: background 0.2s ease, transform 0.1s ease;
+    line-height: 1;
+}
+
+.edit-name-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
+}
+
+.edit-name-btn:active {
+    transform: scale(0.95);
+}
+
+.name-input {
+    display: none;
+    font-size: 1.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 2px solid var(--aqua);
+    border-radius: 0.5rem;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--text-dark);
+    text-align: center;
+    max-width: 180px;
+    font-family: inherit;
+}
+
+.name-input:focus {
+    outline: none;
+    border-color: var(--soft-purple);
+    box-shadow: 0 0 8px rgba(155, 123, 184, 0.5);
+}
+
+/* When editing, hide name and show input */
+#name-container.editing #pet-name,
+#name-container.editing .edit-name-btn {
+    display: none;
+}
+
+#name-container.editing .name-input {
+    display: block;
 }
 
 #mood {
