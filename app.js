@@ -155,6 +155,10 @@ function movePetRandomly() {
         return;
     }
 
+    if (pet.sleeping) {
+        return;
+    }
+
     const tankRect = tank.getBoundingClientRect();
     const petRect = petGrid.getBoundingClientRect();
 
@@ -169,6 +173,9 @@ function movePetRandomly() {
 }
 
 function startPetMovement() {
+    if (isDead()) {
+        return;
+    }
     if (petMoveTimer) {
         clearInterval(petMoveTimer);
     }
@@ -270,6 +277,12 @@ function render() {
             btn.disabled = isDead();
         }
     });
+
+    // Flip sprite when dead
+    const petSprite = document.getElementById('pet-sprite');
+    if (petSprite) {
+        petSprite.classList.toggle('dead', isDead());
+    }
     
     // Show New Game button only when pet is dead
     const newGameBtn = document.getElementById('btn-new-game');
@@ -400,7 +413,7 @@ let sleepTimer = null;
 // Sleep: triggers 20-second sleep mode, +5 happiness after waking
 function sleep() {
     // Don't allow sleep if already sleeping
-    if (pet.sleeping) {
+    if (pet.sleeping || isDead()) {
         return;
     }
     
@@ -415,6 +428,12 @@ function sleep() {
     
     // Set a timer to wake up after 20 seconds
     sleepTimer = setTimeout(wakeUp, SLEEP_DURATION);
+
+    // Pause pet movement while sleeping
+    if (petMoveTimer) {
+        clearInterval(petMoveTimer);
+        petMoveTimer = null;
+    }
 }
 
 // Wake up the pet after sleep ends
@@ -433,6 +452,9 @@ function wakeUp() {
     
     // Update display
     render();
+
+    // Resume pet movement after waking
+    startPetMovement();
 }
 
 // --- New Game ---
@@ -623,6 +645,10 @@ function checkSickness() {
         if (pet.sickTimer >= DEATH_TIME) {
             pet.dead = true;
             console.log('💔 Oh no! Your pet has passed away...');
+            if (petMoveTimer) {
+                clearInterval(petMoveTimer);
+                petMoveTimer = null;
+            }
         }
     } else {
         // Reset sick timer when pet is no longer sick
