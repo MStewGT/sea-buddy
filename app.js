@@ -58,6 +58,29 @@ function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
 }
 
+// --- Mood Evaluation ---
+// Determines the pet's mood based on current stats
+// Returns an object with emoji and text for display
+function computeMood() {
+    // Priority 1: Sleeping overrides other moods
+    if (pet.sleeping) {
+        return { emoji: '💤', text: 'Sleeping' };
+    }
+    
+    // Priority 2: Thriving if all stats are above 70
+    if (pet.hunger > 70 && pet.happiness > 70 && pet.cleanliness > 70) {
+        return { emoji: '✨', text: 'Thriving' };
+    }
+    
+    // Priority 3: Needs Help if any stat is below 25
+    if (pet.hunger < 25 || pet.happiness < 25 || pet.cleanliness < 25) {
+        return { emoji: '🥺', text: 'Needs Help' };
+    }
+    
+    // Default: Okay
+    return { emoji: '🙂', text: 'Okay' };
+}
+
 // --- Render Function ---
 // Updates all the visual elements to match the pet state
 function render() {
@@ -74,13 +97,10 @@ function render() {
     // Update pet name
     document.getElementById('pet-name').textContent = pet.name;
     
-    // Update mood display (placeholder - will be enhanced in SB-010)
+    // Update mood display using mood evaluation rules
+    const mood = computeMood();
     const moodDisplay = document.getElementById('mood');
-    if (pet.sleeping) {
-        moodDisplay.textContent = '💤 Sleeping';
-    } else {
-        moodDisplay.textContent = '🙂 Okay';
-    }
+    moodDisplay.textContent = mood.emoji + ' ' + mood.text;
 }
 
 // --- Initialize the App ---
