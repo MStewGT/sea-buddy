@@ -184,14 +184,47 @@ function clean() {
     render();
 }
 
-// Sleep: triggers sleep mode (placeholder for SB-009)
+// --- Sleep System ---
+// Sleep lasts 20 seconds and slows stat decay
+const SLEEP_DURATION = 20000; // 20 seconds in milliseconds
+let sleepTimer = null;
+
+// Sleep: triggers 20-second sleep mode, +5 happiness after waking
 function sleep() {
-    // Sleep mode will be fully implemented in SB-009
-    // For now, just toggle sleeping state
-    if (!pet.sleeping) {
-        pet.sleeping = true;
-        render();
+    // Don't allow sleep if already sleeping
+    if (pet.sleeping) {
+        return;
     }
+    
+    // Start sleeping
+    pet.sleeping = true;
+    
+    // Disable the sleep button while sleeping
+    document.getElementById('btn-sleep').disabled = true;
+    
+    // Update display to show sleeping mood
+    render();
+    
+    // Set a timer to wake up after 20 seconds
+    sleepTimer = setTimeout(wakeUp, SLEEP_DURATION);
+}
+
+// Wake up the pet after sleep ends
+function wakeUp() {
+    // End sleep mode
+    pet.sleeping = false;
+    
+    // Bonus happiness for good sleep!
+    pet.happiness = clamp(pet.happiness + 5, 0, 100);
+    
+    // Re-enable the sleep button
+    document.getElementById('btn-sleep').disabled = false;
+    
+    // Clear the timer reference
+    sleepTimer = null;
+    
+    // Update display
+    render();
 }
 
 // --- Wire Up Buttons ---
