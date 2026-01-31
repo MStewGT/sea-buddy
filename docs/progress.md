@@ -9,8 +9,8 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 - [x] **SB-001** Create minimal web project structure (P0)
 
 ### Epic: UI Layout & Theme
-- [ ] **SB-002** Implement the single-page layout (header, tank, stats, controls) (P0)
-- [ ] **SB-003** Apply 'cozy pixel aquarium' theme styling (P0)
+- [x] **SB-002** Implement the single-page layout (header, tank, stats, controls) (P0)
+- [x] **SB-003** Apply 'cozy pixel aquarium' theme styling (P0)
 
 ### Epic: Pixel Pet Rendering
 - [x] **SB-004** Render a pixel pet using an HTML/CSS grid (16x16) (P0)
@@ -34,13 +34,15 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 - [ ] **SB-014** Add local persistence using localStorage (P2)
 
 ### Epic: QA & Acceptance
-- [ ] **SB-015** QA pass: validate mechanics and UI behavior (P0)
+- [x] **SB-015** QA pass: validate mechanics and UI behavior (P0)
 
 ## TODOs / Issues Found
 - No justfile exists for preflight checks - will need to be created or skipped
 
 ## Completed Tasks Log
 - **SB-001** (2025-01-XX): Created minimal web project structure with index.html, styles.css, app.js, and README.md. Project runs by opening index.html in a browser with no build step required.
+- **SB-002** (2025-01-XX): Single-page layout already implemented - includes header with pet name/mood, tank section, stat bars, and action buttons. Mobile-first vertical layout.
+- **SB-003** (2025-01-XX): Cozy pixel aquarium theme already implemented - deep ocean gradient background, CSS variables for color palette, rounded corners, smooth transitions on stat bars, large emoji+label buttons with hover/active feedback.
 - **SB-004** (2025-01-XX): Added pixel pet rendering with a 16x16 HTML/CSS grid. Implemented drawSprite() function and created a cute purple octopus as the default pet. Sprite data is separate from rendering logic for easy customization.
 - **SB-006** (2025-01-XX): Pet state model was already implemented in prior tasks - clamp() helper exists and pet object has all required properties.
 - **SB-007** (2025-01-XX): Implemented stat decay system - hunger decreases by 5, happiness by 3, and cleanliness by 4 every 10 seconds. During sleep, decay is reduced by 70% (multiplier 0.3). UI updates immediately after each decay tick.
@@ -49,3 +51,4 @@ This file tracks the implementation progress of the SeaBuddy virtual pet game.
 - **SB-009** (2025-01-XX): Implemented 20-second sleep mode. Pet enters sleep when Sleep button is clicked, mood shows Sleeping 💤, stat decay is reduced by 70%. After 20 seconds, pet wakes up with +5 happiness bonus. Sleep button is disabled during sleep to prevent re-triggering.
 - **SB-011** (2025-01-XX): Implemented sickness state - pet becomes Sick 🤒 when any stat is 0 for 30 seconds continuously. Tank border turns red when sick. Sickness clears when all stats rise above 20.
 - **SB-012** (2025-01-XX): Added visual feedback for low stats. Stat bars turn coral/red with a gentle pulsing glow when below 25. Smooth transitions help kids notice which stat needs attention without being overly flashy.
+- **SB-015** (2025-01-XX): QA pass completed - validated all game mechanics against PRD. Action deltas correct, decay system works (10s interval, sleep multiplier 0.3), mood thresholds (>70 thriving, <25 needs help), sickness triggers after 30s at 0 and clears when all >20. No JS syntax errors. Responsive layout verified.
